@@ -1,0 +1,12 @@
+{
+  "name": "kisanlink",
+  "private": true,
+  "version": "1.0.0",
+  "description": "KisanLink AI agricultural marketplace prototype",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
