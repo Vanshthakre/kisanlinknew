@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KisanLink — Smart Agricultural Market</title>
+<meta name="description" content="KisanLink is a market-intelligence and transaction platform prototype for farmers and FPOs.">
+<style>
+:root{
+  --gov-blue:#0b4da0; --gov-accent:#f59e0b; --bg:#f8fafc; --card:#ffffff;
+  --ink:#07203b; --muted:#5b6b7b; --line:#e6eef8; --shadow:0 6px 18px rgba(3,37,76,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit} button{cursor:pointer}
+.gov-banner{display:flex;align-items:center;gap:12px;padding:6px 18px;background:#fff;border-bottom:3px solid var(--gov-blue)}
+.gov-flag{display:flex;gap:2px;height:28px;align-items:center}
+.gov-flag span{display:block;width:38px;height:8px}
+.gov-flag .saffron{background:#ff9933}
+.gov-flag .white{background:#fff;border:1px solid #eee}
+.gov-flag .green{background:#138808}
+.gov-title{font-weight:700;color:var(--gov-blue);font-size:14px}
+.app{display:flex;min-height:calc(100vh - 42px)}
+.sidebar{width:255px;background:var(--card);color:var(--ink);padding:20px 14px;position:fixed;inset:42px auto 0 0;z-index:20;border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 10px 18px;font-weight:700;font-size:18px;color:var(--gov-blue)}
+.brand-mark{width:40px;height:40px;border-radius:4px;border:2px solid var(--gov-blue);display:grid;place-items:center;color:var(--gov-blue);font-size:18px;background:transparent}
+.nav{display:grid;gap:6px}
+.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:10px 12px;border-radius:4px;display:flex;align-items:center;gap:11px;border-left:3px solid transparent}
+.nav button:hover,.nav button.active{background:transparent;color:var(--gov-blue);border-left-color:var(--gov-blue);font-weight:700}
+.side-note{position:absolute;bottom:18px;left:16px;right:16px;background:#f1f7ff;padding:12px;border-radius:4px;font-size:12px;color:var(--muted);border:1px solid var(--line)}
+.main{margin-left:255px;width:calc(100% - 255px)}
+.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:42px;z-index:10}
+.location{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px}.location b{color:var(--ink)}
+.top-actions{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);background:#fff;border-radius:4px;padding:8px 11px;color:var(--muted)}
+.profile{display:flex;align-items:center;gap:9px}.avatar{width:34px;height:34px;border-radius:50%;background:#e9f2ff;display:grid;place-items:center;color:var(--gov-blue);font-weight:800}
+.content{padding:26px;max-width:1200px;margin:auto}
+.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(90deg,var(--gov-blue),#0b6fb0);color:white;border-radius:6px;padding:22px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero h1{font-size:26px;margin:0 0 6px;font-weight:700}
+.hero p{margin:0;color:rgba(255,255,255,.9);max-width:720px;line-height:1.5}
+.searchbox{display:flex;gap:8px;margin-top:14px;max-width:700px}.searchbox input{flex:1;border:1px solid var(--line);border-radius:3px;padding:11px 12px;outline:0;background:#fff}
+.primary{border:0;background:var(--gov-blue);color:#fff;font-weight:700;border-radius:3px;padding:10px 14px}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,1fr);margin:18px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}
+.stat-label{color:var(--muted);font-size:13px}.stat-value{font-size:22px;font-weight:800;margin:6px 0}.up{color:#0b8a3e;font-size:12px}.down{color:#c53030;font-size:12px}
+.two{grid-template-columns:1.5fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}.section-head h2{font-size:17px;margin:0}.section-head span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{color:var(--muted);font-weight:700;background:#f7fbff}tr:last-child td{border-bottom:0}
+.badge{display:inline-flex;align-items:center;padding:6px 8px;border-radius:3px;font-size:12px;font-weight:700;border:1px solid var(--line);background:transparent}
+.green{color:#0b7038}.amber{color:#b55d00}.blue{color:var(--gov-blue)}.gray{color:#475569}.red{color:#991b1b}
+.recommend{border:1px solid #e6f0ff;background:linear-gradient(180deg,#fff,#f8fbff);padding:16px;border-radius:6px}.rec-title{display:flex;justify-content:space-between;gap:10px}.price{font-size:24px;font-weight:800;color:var(--gov-blue)}
+.progress{height:8px;background:#eef3fa;border-radius:4px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--gov-blue),#1e90ff)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;padding:9px 12px;border-radius:3px;font-weight:700;color:var(--gov-blue)}.btn:hover{border-color:var(--gov-blue)}.btn.primary-btn{background:var(--gov-blue);color:#fff;border-color:var(--gov-blue)}.btn.danger{color:#b91c1c}
+.filters{display:flex;gap:10px;flex-wrap:wrap}.filters input,.filters select,.form input,.form select,.form textarea{border:1px solid var(--line);border-radius:4px;padding:9px 10px;background:#fff;outline:none}.filters input:focus,.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--gov-blue);box-shadow:0 0 0 3px rgba(11,77,160,.08)}
+.market-grid{grid-template-columns:repeat(3,1fr)}.buyer-grid{grid-template-columns:repeat(3,1fr)}
+.market-card h3,.buyer-card h3{margin:6px 0}.market-card p,.buyer-card p{font-size:13px;color:var(--muted);margin:6px 0}.market-price{font-size:20px;font-weight:800;color:var(--gov-blue)}
+.iconbox{width:40px;height:40px;border-radius:4px;background:#f5faff;display:grid;place-items:center;color:var(--gov-blue)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.form label{font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:5px}.form textarea{min-height:95px;resize:vertical}.full{grid-column:1/-1}
+.modal{display:none;position:fixed;inset:0;background:rgba(3,37,76,.55);z-index:50;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-box{background:#fff;border-radius:6px;max-width:650px;width:100%;max-height:90vh;overflow:auto;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#f1f5f9;border-radius:4px;width:34px;height:34px}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--gov-blue);color:#fff;padding:13px 16px;border-radius:6px;box-shadow:var(--shadow);display:none;z-index:80}.toast.show{display:block}
+.chat-toggle{position:fixed;right:22px;bottom:22px;width:52px;height:52px;border:0;border-radius:50%;background:var(--gov-blue);color:#fff;font-size:22px;box-shadow:0 8px 22px rgba(3,37,76,.22);z-index:70}.chat-panel{display:none;position:fixed;right:22px;bottom:86px;width:330px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 35px rgba(3,37,76,.18);z-index:70;overflow:hidden}.chat-panel.open{display:block}.chat-head{display:flex;align-items:center;justify-content:space-between;background:var(--gov-blue);color:#fff;padding:13px 15px}.chat-head h3{margin:0;font-size:15px}.chat-close{border:0;background:transparent;color:#fff;font-size:20px}.chat-body{padding:12px;max-height:300px;overflow:auto;background:#f8fbff}.chat-message{padding:9px 11px;border-radius:8px;margin-bottom:9px;font-size:13px;line-height:1.4;max-width:90%}.chat-message.bot{background:#fff;border:1px solid var(--line)}.chat-message.user{background:#dcecff;margin-left:auto;color:var(--ink)}.chat-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chat-quick button{border:1px solid #b9d3f2;background:#fff;color:var(--gov-blue);border-radius:15px;padding:6px 8px;font-size:11px}.chat-form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}.chat-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:4px;padding:8px}.chat-form button{border:0;border-radius:4px;background:var(--gov-blue);color:#fff;padding:8px 11px}@media(max-width:760px){.chat-panel{right:12px;bottom:78px;width:calc(100% - 24px)}.chat-toggle{right:14px;bottom:14px}}
+.chart{height:210px;display:flex;align-items:end;gap:10px;padding:15px 5px 0}.bar{flex:1;background:linear-gradient(180deg,#1e90ff,#0b4da0);border-radius:6px 6px 0 0;position:relative;min-width:18px}.bar small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:#647067}
+.map{height:240px;border-radius:6px;background:linear-gradient(180deg,#f8fbff,#fff);position:relative;overflow:hidden}
+.pin{position:absolute;width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--gov-blue);transform:rotate(-45deg)}.pin:after{content:"";position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;left:4px;top:4px}
+.pin-label{position:absolute;background:#fff;padding:6px 8px;border-radius:4px;font-size:11px;box-shadow:0 4px 10px rgba(0,0,0,.06);white-space:nowrap}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.mobile-menu{display:none;border:0;background:#fff}
+.footer-note{font-size:12px;color:var(--muted);margin-top:20px}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.market-grid,.buyer-grid,.three{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%}.mobile-menu{display:block}.topbar{padding:0 15px}.content{padding:15px}.stats,.market-grid,.buyer-grid,.three,.form-grid{grid-template-columns:1fr}.hero h1{font-size:20px}.searchbox{flex-direction:column}.searchbox .primary{height:44px}.top-actions .pill{display:none}
+}
+</style>
+</head>
+<body>
+  <div class="gov-banner">
+    <div class="gov-flag"><span class="saffron"></span><span class="white"></span><span class="green"></span></div>
+    <div class="gov-title">KisanLink — Government-style prototype</div>
+  </div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">🌾</div><div>KisanLink<small style="display:block;font-size:11px;color:var(--muted);font-weight:600">Prototype · Gov-style UI</small></div></div>
+  <div class="nav">
+    <button class="active" data-page="dashboard">⌂ <span>Dashboard</span></button>
+    <button data-page="markets">▣ <span>Market Prices</span></button>
+    <button data-page="buyers">♙ <span>Verified Buyers</span></button>
+    <button data-page="lots">▤ <span>My Lots</span></button>
+    <button data-page="quality">✓ <span>Quality Assay</span></button>
+    <button data-page="bidding">↗ <span>Live Bidding</span></button>
+    <button data-page="fpo">▥ <span>FPO Hub</span></button>
+    <button data-page="logistics">⌁ <span>Logistics & Storage</span></button>
+    <button data-page="transactions">₹ <span>Transactions</span></button>
+    <button data-page="grievance">⚑ <span>Grievance</span></button>
+    <button data-page="profile">⚙ <span>Profile</span></button>
+  </div>
+  <div class="side-note"><b>Demo mode</b><br>Prices, buyers and transactions are sample data for the hackathon prototype.</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+    <div class="location">⌖ <span>Location</span> <b id="locationText">Nagpur, Maharashtra</b></div>
+  </div>
+  <div class="top-actions">
+    <select class="pill" id="lang" onchange="setLanguage(this.value)"><option value="en">English</option><option value="hi">हिन्दी</option></select>
+    <button class="pill" onclick="showToast('No new notifications')">🔔</button>
+    <div class="profile"><div class="avatar">VT</div><span style="font-size:13px;font-weight:700">Vansh</span></div>
+  </div>
+</header>
+
+<div class="content">
+<section class="page active" id="dashboard">
+  <div class="hero">
+    <h1 id="heroTitle">Sell smarter. Earn better.</h1>
+    <p id="heroSub">One place to compare mandi prices, verified buyers, quality requirements, transport and storage — then get a smart selling recommendation.</p>
+    <div class="searchbox">
+      <input id="quickCrop" list="cropList" placeholder="Search a crop, e.g. onion, tomato, soybean">
+      <datalist id="cropList"><option>Onion</option><option>Tomato</option><option>Soybean</option><option>Wheat</option><option>Cotton</option><option>Orange</option></datalist>
+      <button class="primary" onclick="quickSearch()">Find best selling option →</button>
+    </div>
+  </div>
+
+  <div class="grid stats">
+    <div class="card"><div class="stat-label">Best current price</div><div class="stat-value">₹2,850/q</div><div class="up">▲ 6.2% vs yesterday</div></div>
+    <div class="card"><div class="stat-label">Nearby buyers</div><div class="stat-value">18</div><div class="up">7 verified active bids</div><button class="btn" style="margin-top:10px" onclick="openNearestBuyer()">Find nearest buyer</button></div>
+    <div class="card"><div class="stat-label">Potential extra value</div><div class="stat-value">₹18,400</div><div class="up">AI estimate for your lot</div></div>
+    <div class="card"><div class="stat-label">Active lots</div><div class="stat-value" id="lotCount">3</div><div class="up">2 awaiting offers</div></div>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <div class="section-head" style="margin-top:0"><h2>AI selling recommendation</h2><span>Updated 2 min ago</span></div>
+      <div class="recommend">
+        <div class="rec-title"><div><span class="badge green">BEST MATCH · 94%</span><h3 style="margin:10px 0 4px">Sell to GreenHarvest Foods</h3><div style="font-size:13px;color:var(--muted)">Tomato · Grade A · 5,000 kg</div></div><div style="text-align:right"><div class="price">₹27/kg</div><small style="color:#15803d">+₹3 vs local mandi</small></div></div>
+        <div class="grid three" style="margin-top:16px">
+          <div><small class="stat-label">Net realization</small><b>₹1,31,500</b></div>
+          <div><small class="stat-label">Transport</small><b>₹3,500</b></div>
+          <div><small class="stat-label">Payment reliability</small><b>96%</b></div>
+        </div>
+        <div style="margin:15px 0 7px;display:flex;justify-content:space-between;font-size:12px"><span>Recommendation confidence</span><b>94%</b></div>
+        <div class="progress"><span style="width:94%"></span></div>
+        <div class="actions" style="margin-top:15px"><button class="btn primary-btn" onclick="openOffer('GreenHarvest Foods','₹27/kg')">View offer</button><button class="btn" onclick="openPage('buyers')">Compare buyers</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-head" style="margin-top:0"><h2>Price trend · Tomato</h2><span>₹/kg</span></div>
+      <div class="chart" aria-label="Tomato price trend">
+        <div class="bar" style="height:42%"><small>Mon</small></div><div class="bar" style="height:50%"><small>Tue</small></div><div class="bar" style="height:46%"><small>Wed</small></div><div class="bar" style="height:62%"><small>Thu</small></div><div class="bar" style="height:68%"><small>Fri</small></div><div class="bar" style="height:75%"><small>Sat</small></div><div class="bar" style="height:84%"><small>Today</small></div>
+      </div>
+      <div style="margin-top:30px;padding:12px;background:#f8faf8;border-radius:10px;font-size:13px">🤖 <b>AI forecast:</b> price may reach <b>₹28–29/kg</b> in 3 days if arrivals remain stable.</div>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>Market snapshot</h2><span>Nearby markets</span></div>
+  <div class="grid market-grid" id="dashboardMarkets"></div>
+
+  <div class="section-head"><h2>Decision signals</h2><span>What affects your realization</span></div>
+  <div class="grid three">
+    <div class="card"><div class="stat-label">Buyer demand</div><div class="stat-value">High</div><div class="up">12 active requests for tomato</div></div>
+    <div class="card"><div class="stat-label">Quality readiness</div><div class="stat-value">Grade A</div><div class="up">Pre-assessment confidence 91%</div></div>
+    <div class="card"><div class="stat-label">Storage upside</div><div class="stat-value">₹8,000</div><div class="up">Estimated gain after costs</div></div>
+  </div>
+
+  <div class="section-head"><h2>How KisanLink works</h2><span>Transparent farm-to-buyer flow</span></div>
+  <div class="grid three">
+    <div class="card"><div class="iconbox">📊</div><h3>1. Discover</h3><p style="color:var(--muted);font-size:13px">Compare price, demand, arrivals, quality and buyer requirements.</p></div>
+    <div class="card"><div class="iconbox">🤝</div><h3>2. Match & sell</h3><p style="color:var(--muted);font-size:13px">Create a lot, receive offers and choose the best net realization.</p></div>
+    <div class="card"><div class="iconbox">🚚</div><h3>3. Complete safely</h3><p style="color:var(--muted);font-size:13px">Coordinate transport, track payment and keep a digital transaction record.</p></div>
+  </div>
+  <div class="footer-note">Prototype inspired by public e-NAM concepts such as price discovery, online bidding, quality information, FPO aggregation, logistics and digital settlement; KisanLink adds a personalized decision layer.</div>
+</section>
+
+<section class="page" id="markets">
+  <div class="section-head" style="margin-top:0"><h2>Market Intelligence</h2><span>Compare before you sell</span></div>
+  <div class="card">
+    <div class="filters">
+      <input id="marketSearch" placeholder="Search crop or market..." oninput="renderMarkets()">
+      <select id="marketCrop" onchange="renderMarkets()"><option value="">All crops</option><option>Tomato</option><option>Onion</option><option>Soybean</option><option>Wheat</option><option>Cotton</option></select>
+      <select id="marketSort" onchange="renderMarkets()"><option value="price">Highest price</option><option value="distance">Nearest</option><option value="arrival">Lowest arrivals</option></select>
+    </div>
+  </div>
+  <div class="grid market-grid" id="marketsGrid" style="margin-top:16px"></div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card"><div class="section-head" style="margin-top:0"><h2>Localised price forecast</h2><span>7-day model</span></div><div class="chart" style="height:230px"><div class="bar" style="height:45%"><small>D-6</small></div><div class="bar" style="height:49%"><small>D-5</small></div><div class="bar" style="height:52%"><small>D-4</small></div><div class="bar" style="height:58%"><small>D-3</small></div><div class="bar" style="height:65%"><small>D-2</small></div><div class="bar" style="height:70%"><small>D-1</small></div><div class="bar" style="height:79%"><small>Now</small></div><div class="bar" style="height:87%"><small>+3d</small></div></div></div>
+    <div class="card"><div class="section-head" style="margin-top:0"><h2>Sell vs Store</h2></div><p style="font-size:13px;color:var(--muted)">If you can store safely, compare expected price gain against storage + financing cost.</p><div class="recommend"><b>Recommended: WAIT 2–3 days</b><p style="font-size:13px;margin-bottom:0">Expected gain ₹2.4/kg · estimated storage cost ₹0.8/kg.</p></div></div>
+  </div>
+</section>
+
+<section class="page" id="buyers">
+  <div class="section-head" style="margin-top:0"><h2>Verified Buyers</h2><span>Transparent buyer intelligence</span></div>
+  <div class="card"><div class="filters"><input id="buyerSearch" placeholder="Search buyer or requirement..." oninput="renderBuyers()"><select id="buyerType" onchange="renderBuyers()"><option value="">All buyer types</option><option>Processor</option><option>Retailer</option><option>Institutional</option><option>Wholesaler</option></select></div></div>
+  <div class="grid buyer-grid" id="buyersGrid" style="margin-top:16px"></div>
+</section>
+
+<section class="page" id="lots">
+  <div class="section-head" style="margin-top:0"><h2>My Lots</h2><button class="btn primary-btn" onclick="openModal('lotModal')">+ Create new lot</button></div>
+  <div class="card"><table><thead><tr><th>Lot</th><th>Crop</th><th>Qty</th><th>Quality</th><th>Best offer</th><th>Status</th><th>Action</th></tr></thead><tbody id="lotsTable"></tbody></table></div>
+</section>
+
+<section class="page" id="quality">
+  <div class="section-head" style="margin-top:0"><h2>Digital Quality Assay</h2><span>Build buyer-ready quality evidence</span></div>
+  <div class="grid two">
+    <div class="card form"><h3>Start pre-assessment</h3><form onsubmit="submitAssay(event)"><label>Lot ID</label><input id="assayLot" required placeholder="e.g. LOT-1042"><label style="margin-top:12px">Crop</label><select id="assayCrop"><option>Tomato</option><option>Onion</option><option>Soybean</option><option>Wheat</option></select><label style="margin-top:12px">Upload crop images</label><input id="assayImages" type="file" accept="image/*" multiple><label style="margin-top:12px">Assay notes</label><textarea id="assayNotes" placeholder="Moisture, size, colour, damage or other observations"></textarea><button class="btn primary-btn" style="margin-top:12px">Run AI pre-assessment</button></form></div>
+    <div class="card"><h3>Quality profile</h3><div class="recommend"><span class="badge green">AI PRE-ASSESSMENT READY</span><h3 style="margin:10px 0 4px">LOT-1042 · Tomato</h3><p style="color:var(--muted);font-size:13px">Digital profile shared with matched buyers after assaying.</p><div class="grid three"><div><small class="stat-label">Grade</small><b> A</b></div><div><small class="stat-label">Confidence</small><b> 91%</b></div><div><small class="stat-label">Damage</small><b> 2%</b></div></div><div style="margin-top:15px"><span class="badge blue">Size: Medium</span> <span class="badge blue">Colour: Red</span> <span class="badge blue">Moisture: 8%</span></div></div><button class="btn" style="margin-top:14px" onclick="showToast('Quality profile shared with matched buyers')">Share quality profile</button></div>
+  </div>
+</section>
+
+<section class="page" id="bidding">
+  <div class="section-head" style="margin-top:0"><h2>Live Bidding</h2><span>Transparent offers for your lots</span></div>
+  <div class="grid two">
+    <div class="card"><div class="section-head" style="margin-top:0"><h3>LOT-1042 · Tomato</h3><span>Closes in 02:14:36</span></div><p style="color:var(--muted);font-size:13px">5,000 kg · Grade A · Quality profile verified</p><table><thead><tr><th>Buyer</th><th>Bid</th><th>Reliability</th></tr></thead><tbody><tr><td>GreenHarvest Foods</td><td><b>₹27/kg</b></td><td>96%</td></tr><tr><td>FreshBasket Retail</td><td><b>₹26/kg</b></td><td>93%</td></tr><tr><td>CityMart Institutions</td><td><b>₹25/kg</b></td><td>98%</td></tr></tbody></table><form class="filters" style="margin-top:14px" onsubmit="placeBid(event)"><input id="bidAmount" type="number" min="28" required placeholder="Your minimum bid ₹/kg"><button class="btn primary-btn">Submit bid</button></form></div>
+    <div class="card"><h3>How the winner is selected</h3><p style="font-size:13px;color:var(--muted)">KisanLink ranks bids using price, buyer reliability, payment terms, quality fit and delivered net realization.</p><div class="recommend"><b>Current best net realization</b><div class="price" style="margin-top:6px">₹1,31,500</div><p style="font-size:13px;margin-bottom:0">GreenHarvest Foods · ₹27/kg minus ₹3,500 transport</p></div><button class="btn" style="margin-top:14px" onclick="showToast('Bid history downloaded')">Download bid history</button></div>
+  </div>
+</section>
+
+<section class="page" id="fpo">
+  <div class="section-head" style="margin-top:0"><h2>FPO Trading Hub</h2><button class="btn primary-btn" onclick="aggregateLot()">+ Form aggregated lot</button></div>
+  <div class="grid three"><div class="card"><div class="stat-label">Members ready</div><div class="stat-value">28</div><div class="up">8,400 kg available</div></div><div class="card"><div class="stat-label">Aggregation uplift</div><div class="stat-value">₹1.80/kg</div><div class="up">Volume-based buyer premium</div></div><div class="card"><div class="stat-label">Open buyer demand</div><div class="stat-value">15,000 kg</div><div class="up">3 verified buyers matched</div></div></div>
+  <div class="card" style="margin-top:16px"><h3>Current aggregation plan</h3><table><thead><tr><th>Crop</th><th>Contributing farmers</th><th>Volume</th><th>Target buyer</th><th>Status</th></tr></thead><tbody><tr><td>Tomato</td><td>12</td><td>5,000 kg</td><td>GreenHarvest Foods</td><td><span class="badge amber">Collecting</span></td></tr><tr><td>Onion</td><td>8</td><td>3,400 kg</td><td>CityMart Institutions</td><td><span class="badge green">Ready to bid</span></td></tr></tbody></table></div>
+</section>
+
+<section class="page" id="logistics">
+  <div class="section-head" style="margin-top:0"><h2>Logistics & Storage</h2><span>Find the lowest-cost route</span></div>
+  <div class="grid two">
+    <div class="card">
+      <h3>Transport options</h3>
+      <div class="card" style="border-left:4px solid #22c55e;margin-top:12px"><b>Shree Agro Logistics</b><p>10T truck · 62 km · GPS tracking</p><strong>₹3,500</strong> <span class="badge green">Best value</span></div>
+      <div class="card" style="margin-top:10px"><b>FarmMove</b><p>12T truck · 67 km · GPS tracking</p><strong>₹3,900</strong></div>
+      <div class="card" style="margin-top:10px"><b>Rural Freight Co.</b><p>8T truck · 60 km · Shared load</p><strong>₹3,200</strong></div>
+    </div>
+    <div class="card">
+      <h3>Nearby storage</h3>
+      <div class="map">
+        <div class="pin" style="left:27%;top:40%"></div><div class="pin-label" style="left:29%;top:31%">AgriCold · 4 km</div>
+        <div class="pin" style="left:66%;top:62%"></div><div class="pin-label" style="left:68%;top:53%">FPO Store · 9 km</div>
+        <div class="pin" style="left:48%;top:23%"></div><div class="pin-label" style="left:50%;top:14%">Warehouse · 6 km</div>
+      </div>
+      <div class="actions" style="margin-top:12px"><button class="btn primary-btn" onclick="showToast('Storage comparison opened')">Compare storage</button><button class="btn" onclick="showToast('Route optimization started')">Optimize route</button></div>
+    </div>
+    <div class="card form"><h3>Net realization calculator</h3><div class="form-grid"><div><label>Quantity (kg)</label><input id="calcQty" type="number" value="5000" oninput="calculateProfit()"></div><div><label>Sale price (₹/kg)</label><input id="calcPrice" type="number" value="27" oninput="calculateProfit()"></div><div><label>Transport cost (₹)</label><input id="calcTransport" type="number" value="3500" oninput="calculateProfit()"></div><div><label>Storage cost (₹)</label><input id="calcStorage" type="number" value="0" oninput="calculateProfit()"></div></div><div class="recommend" style="margin-top:15px"><span class="stat-label">Estimated net profit</span><div class="price" id="netProfit">₹1,31,500</div><small style="color:var(--muted)">Sale value minus transport and storage</small></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="section-head" style="margin-top:0"><h3>Warehouse and e-NWR</h3><span>Store without losing ownership</span></div><div class="grid three"><div><b>AgriCold Warehouse</b><p style="font-size:13px;color:var(--muted)">4 km · ₹0.80/kg/day · WDRA-ready</p></div><div><b>Digital receipt</b><p style="font-size:13px;color:var(--muted)">e-NWR can unlock finance against stored stock.</p></div><div><button class="btn primary-btn" onclick="showToast('e-NWR request created for LOT-1042')">Request e-NWR</button></div></div></div>
+</section>
+
+<section class="page" id="transactions">
+  <div class="section-head" style="margin-top:0"><h2>Transactions</h2><span>Complete digital trail</span></div>
+  <div class="card"><table><thead><tr><th>Transaction</th><th>Buyer</th><th>Amount</th><th>Payment</th><th>Delivery</th><th>Updated</th></tr></thead><tbody id="transactionsTable"></tbody></table></div>
+</section>
+
+<section class="page" id="grievance">
+  <div class="section-head" style="margin-top:0"><h2>Grievance & Dispute Support</h2><span>Keep every transaction traceable</span></div>
+  <div class="grid two">
+    <div class="card form"><h3>Raise a grievance</h3><form onsubmit="submitGrievance(event)"><label>Transaction / Lot ID</label><input id="gId" required placeholder="e.g. TXN-1002"><label style="margin-top:12px">Issue type</label><select id="gType"><option>Payment delayed</option><option>Quality dispute</option><option>Quantity mismatch</option><option>Transport issue</option><option>Other</option></select><label style="margin-top:12px">Description</label><textarea id="gDesc" required placeholder="Describe the issue..."></textarea><label style="margin-top:12px">Evidence attachment</label><input id="gEvidence" type="file" accept="image/*,.pdf"><button class="btn primary-btn" style="margin-top:12px">Submit evidence-linked grievance</button></form></div>
+    <div class="card"><h3>My cases</h3><div id="cases"><div class="card" style="margin-top:10px"><span class="badge amber">UNDER REVIEW</span><b style="display:block;margin-top:8px">GRV-203 · Payment delayed</b><small style="color:var(--muted)">Last updated today</small></div></div></div>
+  </div>
+</section>
+
+<section class="page" id="profile">
+  <div class="section-head" style="margin-top:0"><h2>Farmer / FPO Profile</h2></div>
+  <div class="grid two">
+    <div class="card form"><h3>Profile details</h3><div class="form-grid"><div><label>Name</label><input value="Vansh Thakre"></div><div><label>Type</label><select><option>Farmer</option><option>FPO</option></select></div><div><label>District</label><input value="Nagpur"></div><div><label>State</label><input value="Maharashtra"></div><div class="full"><label>Preferred crops</label><input value="Tomato, Onion, Soybean"></div></div><button class="btn primary-btn" style="margin-top:14px" onclick="showToast('Profile saved locally')">Save changes</button></div>
+    <div class="card"><h3>Trust & verification</h3><p><span class="badge green">✓ KYC verified</span> <span class="badge blue">FPO-ready</span></p><hr style="border:0;border-top:1px solid var(--line)"><p style="font-size:13px;color:var(--muted)">Complete quality history and successful trades to improve buyer matching and trust score.</p><div style="display:flex;justify-content:space-between"><b>Trust score</b><b>82/100</b></div><div class="progress" style="margin-top:7px"><span style="width:82%"></span></div></div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<div class="modal" id="offerModal"><div class="modal-box"><div class="modal-head"><h2>Buyer Offer</h2><button class="close" onclick="closeModal('offerModal')">×</button></div><div id="offerBody"></div></div></div>
+
+<div class="modal" id="lotModal"><div class="modal-box"><div class="modal-head"><h2>Create Digital Lot</h2><button class="close" onclick="closeModal('lotModal')">×</button></div><form class="form" onsubmit="createLot(event)"><div class="form-grid"><div><label>Crop</label><select id="lotCrop"><option>Tomato</option><option>Onion</option><option>Soybean</option><option>Wheat</option><option>Cotton</option></select></div><div><label>Quantity (kg)</label><input id="lotQty" type="number" min="1" required value="5000"></div><div><label>Quality grade</label><select id="lotQuality"><option>Grade A</option><option>Grade B</option><option>Grade C</option></select></div><div><label>Expected price (₹/kg)</label><input id="lotPrice" type="number" min="1" required value="27"></div><div class="full"><label>Harvest / availability date</label><input id="lotDate" type="date"></div></div><button class="btn primary-btn" style="margin-top:15px">Publish lot & request offers</button></form></div></div>
+<div class="toast" id="toast"></div>
+<button class="chat-toggle" aria-label="Open KisanLink assistant" onclick="toggleChat()">💬</button>
+<section class="chat-panel" id="chatPanel" aria-label="KisanLink assistant">
+  <div class="chat-head"><h3>KisanLink Assistant</h3><button class="chat-close" aria-label="Close assistant" onclick="toggleChat()">×</button></div>
+  <div class="chat-body" id="chatBody"><div class="chat-message bot">Hello! I can help you find any KisanLink feature. What do you need?</div><div class="chat-quick"><button onclick="chatAction('nearest buyer')">Nearest buyer</button><button onclick="chatAction('market prices')">Market prices</button><button onclick="chatAction('quality assay')">Quality assay</button><button onclick="chatAction('live bidding')">Live bidding</button><button onclick="chatAction('logistics')">Logistics</button><button onclick="chatAction('grievance')">Grievance</button></div></div>
+  <form class="chat-form" onsubmit="sendChat(event)"><input id="chatInput" placeholder="Ask KisanLink anything..." autocomplete="off"><button>Send</button></form>
+</section>
+
+<script>
+const markets=[
+ {market:"Nagpur APMC",crop:"Tomato",price:25,distance:15,arrival:120,trend:4.8,quality:"Grade A/B"},
+ {market:"Kamptee Market",crop:"Tomato",price:23,distance:25,arrival:85,trend:2.2,quality:"Grade A/B"},
+ {market:"Wardha APMC",crop:"Tomato",price:27,distance:70,arrival:62,trend:6.4,quality:"Grade A"},
+ {market:"Nagpur APMC",crop:"Onion",price:31,distance:15,arrival:210,trend:-1.3,quality:"Grade A/B"},
+ {market:"Katol Market",crop:"Onion",price:34,distance:48,arrival:95,trend:3.8,quality:"Grade A"},
+ {market:"Hingna Market",crop:"Soybean",price:48,distance:24,arrival:75,trend:5.1,quality:"FAQ"},
+ {market:"Umred Market",crop:"Wheat",price:26,distance:43,arrival:140,trend:1.9,quality:"FAQ"},
+ {market:"Kalmeshwar Market",crop:"Cotton",price:72,distance:39,arrival:52,trend:7.1,quality:"Grade A"}
+];
+const buyers=[
+ {name:"GreenHarvest Foods",type:"Processor",crop:"Tomato",price:27,qty:"5,000 kg",distance:62,reliability:96,quality:"Grade A",payment:"2 days"},
+ {name:"FreshBasket Retail",type:"Retailer",crop:"Tomato",price:26,qty:"3,000 kg",distance:35,reliability:93,quality:"Grade A",payment:"3 days"},
+ {name:"MahaAgro Wholesale",type:"Wholesaler",crop:"Tomato",price:25,qty:"10,000 kg",distance:18,reliability:90,quality:"Grade A/B",payment:"4 days"},
+ {name:"Vidarbha Foods",type:"Processor",crop:"Soybean",price:51,qty:"15,000 kg",distance:84,reliability:95,quality:"FAQ",payment:"2 days"},
+ {name:"CityMart Institutions",type:"Institutional",crop:"Onion",price:33,qty:"7,000 kg",distance:42,reliability:98,quality:"Grade A",payment:"1 day"},
+ {name:"RuralLink Traders",type:"Wholesaler",crop:"Cotton",price:74,qty:"20,000 kg",distance:55,reliability:92,quality:"Grade A",payment:"3 days"}
+];
+let lots=JSON.parse(localStorage.getItem("kl_lots")||"null")||[
+ {id:"LOT-1042",crop:"Tomato",qty:"5,000 kg",quality:"Grade A",offer:"₹27/kg",status:"Offer received"},
+ {id:"LOT-1038",crop:"Onion",qty:"3,000 kg",quality:"Grade A",offer:"₹33/kg",status:"Bidding"},
+ {id:"LOT-1021",crop:"Soybean",qty:"8,000 kg",quality:"FAQ",offer:"₹51/kg",status:"Sold"}
+];
+const txns=[
+ ["TXN-1002","GreenHarvest Foods","₹1,35,000","Pending","Pickup scheduled","Today"],
+ ["TXN-0998","CityMart Institutions","₹98,000","Paid ✓","Delivered","18 Aug"],
+ ["TXN-0984","Vidarbha Foods","₹4,08,000","Paid ✓","Delivered","12 Aug"],
+ ["TXN-0971","RuralLink Traders","₹5,92,000","Paid ✓","Delivered","08 Aug"]
+];
+
+function qs(id){return document.getElementById(id)}
+function toggleChat(){qs("chatPanel").classList.toggle("open");if(qs("chatPanel").classList.contains("open"))qs("chatInput").focus()}
+function addChatMessage(text,type){const body=qs("chatBody");body.insertAdjacentHTML("beforeend",`<div class="chat-message ${type}">${text}</div>`);body.scrollTop=body.scrollHeight}
+async function chatAction(query) {
+  addChatMessage(query, "user");
+
+  const normalized = query.toLowerCase();
+  let response = "";
+
+  if (
+    normalized.includes("nearest") ||
+    normalized.includes("buyer")
+  ) {
+    openNearestBuyer();
+    response = "I opened Verified Buyers and sorted them by distance.";
+  } else if (normalized.includes("market")) {
+    openPage("markets");
+    response = "I opened Market Prices so you can compare nearby markets.";
+  } else if (normalized.includes("quality")) {
+    openPage("quality");
+    response = "I opened Quality Assay for your digital quality profile.";
+  } else if (
+    normalized.includes("bidding") ||
+    normalized.includes("bid")
+  ) {
+    openPage("bidding");
+    response = "I opened Live Bidding for your active lot.";
+  } else if (
+    normalized.includes("logistic") ||
+    normalized.includes("storage")
+  ) {
+    openPage("logistics");
+    response = "I opened Logistics & Storage to compare transport and net realization.";
+  } else if (
+    normalized.includes("grievance") ||
+    normalized.includes("dispute")
+  ) {
+    openPage("grievance");
+    response = "I opened Grievance & Dispute Support.";
+  }
+
+  if (response) {
+    addChatMessage(response, "bot");
+    return;
+  }
+
+  const pending = "assistant-pending";
+  addChatMessage("Thinking...", pending);
+
+  try {
+    const result = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: query
+      })
+    });
+
+    const responseText = await result.text();
+
+    let data = {};
+    if (responseText.trim()) {
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        throw new Error(
+          `Server returned invalid JSON (HTTP ${result.status}): ${responseText.slice(0, 200)}`
+        );
+      }
+    }
+
+    if (!result.ok) {
+      throw new Error(
+        data.error || `Chat server returned HTTP ${result.status}`
+      );
+    }
+
+    addChatMessage(
+      data.reply || "I could not generate a reply.",
+      "bot"
+    );
+
+  } catch (error) {
+    console.error("Chat error:", error);
+
+    addChatMessage(
+      "AI Error: " + error.message,
+      "bot"
+    );
+  } finally {
+    qs("chatBody")
+      .querySelector("." + pending)
+      ?.remove();
+  }
+}
+function sendChat(e){e.preventDefault();const input=qs("chatInput");const query=input.value.trim();if(!query)return;input.value="";chatAction(query)}
+function openPage(page){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));qs(page).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="markets")renderMarkets();if(page==="buyers")renderBuyers();if(page==="lots")renderLots();if(page==="transactions")renderTransactions();window.scrollTo({top:0,behavior:"smooth"});if(innerWidth<760)qs("sidebar").classList.remove("open")}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>openPage(b.dataset.page));
+function toggleSidebar(){qs("sidebar").classList.toggle("open")}
+function showToast(msg){const t=qs("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500)}
+function openModal(id){qs(id).classList.add("open")} function closeModal(id){qs(id).classList.remove("open")}
+function openOffer(name,price){qs("offerBody").innerHTML=`<div class="recommend"><span class="badge green">VERIFIED BUYER</span><h3>${name}</h3><div class="price">${price}</div><p style="color:var(--muted)">Grade A · 5,000 kg · 62 km · Payment in 2 days</p><hr style="border:0;border-top:1px solid var(--line)"><p><b>Buyer reliability:</b> 96%</p><p><b>Estimated transport:</b> ₹3,500</p><p><b>Estimated net realization:</b> ₹1,31,500</p><div class="actions"><button class="btn primary-btn" onclick="acceptOffer('${name}')">Accept offer</button><button class="btn" onclick="closeModal('offerModal')">Keep comparing</button></div></div>`;openModal("offerModal")}
+function acceptOffer(name){closeModal("offerModal");showToast("Offer accepted. Transaction created.");openPage("transactions")}
+function quickSearch(){const c=(qs("quickCrop").value||"Tomato").trim();qs("marketSearch").value=c;qs("marketCrop").value=markets.some(m=>m.crop.toLowerCase()===c.toLowerCase())?markets.find(m=>m.crop.toLowerCase()===c.toLowerCase()).crop:"";openPage("markets");showToast("Showing best options for "+c)}
+function renderDashboardMarkets(){qs("dashboardMarkets").innerHTML=markets.slice(0,3).map(m=>marketCard(m)).join("")}
+function marketCard(m){return `<div class="card market-card"><div class="card-top"><div><span class="badge blue">${m.crop}</span><h3>${m.market}</h3></div><div class="iconbox">📈</div></div><div class="market-price">₹${m.price}/kg</div><p>${m.distance} km away · ${m.arrival} q arrivals</p><p>Trend <b style="color:${m.trend>=0?"#15803d":"#b91c1c"}">${m.trend>=0?"▲":"▼"} ${Math.abs(m.trend)}%</b> · ${m.quality}</p><button class="btn" onclick="openOffer('Best matched buyer','₹${m.price+2}/kg')">Find buyer →</button></div>`}
+function renderMarkets(){let s=(qs("marketSearch").value||"").toLowerCase(),c=qs("marketCrop").value,sort=qs("marketSort").value;let a=markets.filter(m=>(!s||(m.market+" "+m.crop).toLowerCase().includes(s))&&(!c||m.crop===c));a.sort((x,y)=>sort==="price"?y.price-x.price:sort==="distance"?x.distance-y.distance:x.arrival-y.arrival);qs("marketsGrid").innerHTML=a.length?a.map(m=>marketCard(m)).join(""):`<div class="card empty" style="grid-column:1/-1">No market found. Try another crop or market.</div>`}
+function renderBuyers(nearest=false){let s=(qs("buyerSearch").value||"").toLowerCase(),t=qs("buyerType").value;let a=buyers.filter(b=>(!s||(b.name+" "+b.crop+" "+b.type).toLowerCase().includes(s))&&(!t||b.type===t));if(nearest)a.sort((x,y)=>x.distance-y.distance);qs("buyersGrid").innerHTML=a.map(b=>`<div class="card buyer-card"><div class="card-top"><div><span class="badge green">✓ VERIFIED</span><h3>${b.name}</h3><p>${b.type} · Wants ${b.crop}</p></div><div class="iconbox">🤝</div></div><div style="font-size:24px;font-weight:850;color:#166534">₹${b.price}/kg</div><p>Demand: <b>${b.qty}</b> · ${b.distance} km</p><p>Quality: <b>${b.quality}</b></p><div style="display:flex;justify-content:space-between;margin:12px 0 6px;font-size:12px"><span>Reliability</span><b>${b.reliability}%</b></div><div class="progress"><span style="width:${b.reliability}%"></span></div><p>Typical payment: ${b.payment}</p><button class="btn primary-btn" style="width:100%;margin-top:8px" onclick="openOffer('${b.name}','₹${b.price}/kg')">View & negotiate</button></div>`).join("")}
+function openNearestBuyer(){qs("buyerSearch").value="";qs("buyerType").value="";openPage("buyers");renderBuyers(true);showToast("Buyers sorted by nearest distance")}
+function renderLots(){qs("lotsTable").innerHTML=lots.map(l=>`<tr><td><b>${l.id}</b></td><td>${l.crop}</td><td>${l.qty}</td><td><span class="badge green">${l.quality}</span></td><td><b>${l.offer}</b></td><td><span class="badge ${l.status==="Sold"?"blue":l.status==="Bidding"?"amber":"green"}">${l.status}</span></td><td><button class="btn" onclick="showToast('Lot ${l.id} opened')">Open</button></td></tr>`).join("");qs("lotCount").textContent=lots.length}
+function renderTransactions(){qs("transactionsTable").innerHTML=txns.map(t=>`<tr><td><b>${t[0]}</b></td><td>${t[1]}</td><td>${t[2]}</td><td><span class="badge ${t[3].includes("Pending")?"amber":"green"}">${t[3]}</span></td><td>${t[4]}</td><td>${t[5]}</td></tr>`).join("")}
+function createLot(e){e.preventDefault();const id="LOT-"+Math.floor(1000+Math.random()*8999);lots.unshift({id,crop:qs("lotCrop").value,qty:Number(qs("lotQty").value).toLocaleString()+" kg",quality:qs("lotQuality").value,offer:"Awaiting",status:"Published"});localStorage.setItem("kl_lots",JSON.stringify(lots));closeModal("lotModal");renderLots();showToast(id+" published. Buyers can now submit offers.");openPage("lots")}
+function submitAssay(e){e.preventDefault();const imageCount=qs("assayImages").files.length;showToast("AI pre-assessment complete: Grade A, 91% confidence");e.target.reset();qs("assayLot").value="LOT-1042";if(imageCount)showToast("Quality profile created from "+imageCount+" image(s)")}
+function placeBid(e){e.preventDefault();const amount=Number(qs("bidAmount").value);showToast("Bid of ₹"+amount+"/kg submitted for LOT-1042");e.target.reset()}
+function aggregateLot(){lots.unshift({id:"FPO-LOT-"+Math.floor(100+Math.random()*899),crop:"Tomato",qty:"5,000 kg",quality:"Grade A",offer:"Awaiting",status:"Aggregation open"});localStorage.setItem("kl_lots",JSON.stringify(lots));showToast("FPO aggregation lot formed for 12 farmers");qs("lotCount").textContent=lots.length}
+function calculateProfit(){const quantity=Number(qs("calcQty").value)||0;const price=Number(qs("calcPrice").value)||0;const transport=Number(qs("calcTransport").value)||0;const storage=Number(qs("calcStorage").value)||0;qs("netProfit").textContent="₹"+Math.max(0,quantity*price-transport-storage).toLocaleString("en-IN")}
+function submitGrievance(e){e.preventDefault();const id="GRV-"+Math.floor(100+Math.random()*899);const evidence=qs("gEvidence").files[0]?.name||"No attachment";qs("cases").insertAdjacentHTML("afterbegin",`<div class="card" style="margin-top:10px"><span class="badge amber">SUBMITTED</span><b style="display:block;margin-top:8px">${id} · ${qs("gType").value}</b><small style="color:var(--muted)">Linked to ${qs("gId").value} · Evidence: ${evidence} · Submitted just now</small></div>`);e.target.reset();showToast("Evidence-linked grievance submitted")}
+function setLanguage(v){if(v==="hi"){qs("heroTitle").textContent="बेहतर बेचें। बेहतर कमाएँ।";qs("heroSub").textContent="मंडी भाव, खरीदार, गुणवत्ता, परिवहन और भंडारण की तुलना करें और स्मार्ट बिक्री सुझाव पाएं।"}else{qs("heroTitle").textContent="Sell smarter. Earn better.";qs("heroSub").textContent="One place to compare mandi prices, verified buyers, quality requirements, transport and storage — then get a smart selling recommendation."}}
+renderDashboardMarkets();renderMarkets();renderBuyers();renderLots();renderTransactions();
+</script>
+</body>
+</html
